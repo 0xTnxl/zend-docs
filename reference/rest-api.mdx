@@ -155,7 +155,7 @@ The device itself, with `Authorization: Bearer zdevice_live_...`:
 | POST | `/api/v1/device/commands/:id/ack` | `{ ok, message? }` |
 | POST | `/api/v1/device/alerts` | `{ message }` |
 | POST | `/api/v1/device/readings` | `{ label, value?, unit?, data?, reference? }`. Returns the signed receipt |
-| GET | `/api/v1/device/events` | `?after=<seq>&wait=<0-30>`, long poll. Each event has `data_raw`, `signed` and `sig` |
+| GET | `/api/v1/device/events` | `?after=<seq>&wait=<0-30>&limit=<1-20>`, long poll. Each event has `data_raw`, `signed` and `sig` |
 | POST | `/api/v1/device/test` | Sends the device a `test` event |
 
 Devices a ZApp runs, with its app key: `POST` and `GET /api/zend/v2/apps/server/devices`, `PUT …/devices/:id/config`, `POST …/devices/:id/commands`, `POST …/devices/:id/remove`.

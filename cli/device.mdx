@@ -1,6 +1,6 @@
 ---
 title: "zend device"
-description: "Pair ESP32, Arduino and Raspberry Pi devices, and act as them: payments, check-ins, readings, alerts and command answers."
+description: "Pair ESP32, ESP8266, Arduino and Raspberry Pi devices (and Unos through a bridge), and act as them: payments, check-ins, readings, alerts and command answers."
 ---
 Devices are boards that ask people to pay you. See [Devices](/devices) for how they work.
 
@@ -14,9 +14,15 @@ zend device pair "Laundry, machine 3" --hardware esp32
 
 Prints a 6-character code and a QR. In the Zend app, go to **Settings → Devices → Add** and type the code, or scan the QR. When you approve, the CLI saves the device key (`zdevice_live_…`) and signing secret (`zdsig_…`). Copy them onto the board as `ZEND_DEVICE_KEY` and `ZEND_DEVICE_SECRET`. Never commit them.
 
+For an Uno, Nano or Mega behind a [bridge](/devices#boards-without-wi-fi), the keys go on the bridge, never on the Uno: into the `SerialBridge` sketch for an ESP32 or ESP8266, or into the environment of `zend_bridge.py` on a Raspberry Pi:
+
+```bash
+ZEND_DEVICE_KEY=zdevice_live_… ZEND_DEVICE_SECRET=zdsig_… python3 zend_bridge.py /dev/ttyACM0 9600
+```
+
 | Option | Meaning |
 |---|---|
-| `--hardware <kind>` | Shown on the approval screen, e.g. `esp32`, `rpi4`, `uno-r4` |
+| `--hardware <kind>` | Shown on the approval screen, e.g. `esp32`, `esp8266`, `uno-r4`, `mkr1010`, `uno+rpi`, `rpi4` |
 
 ## list
 

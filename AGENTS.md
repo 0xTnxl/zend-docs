@@ -20,7 +20,7 @@
 - `reference/`: client SDK, server SDK, REST API, webhooks, errors.
 - `cli/`: one page per command group.
 - `pay-with-zend`, `bots`: building outside ZApps.
-- `devices`, `device-projects`: building hardware (ESP32, Arduino, Raspberry Pi). Libraries live in the `zend-devices` repo; the API in `src/devices.rs` and `src/device_manage.rs`.
+- `devices`, `device-projects`: building hardware. Boards: ESP32 family, ESP8266, Arduino UNO R4 WiFi, NINA boards (MKR WiFi 1010, Nano 33 IoT, Nano RP2040 Connect), Raspberry Pi, MicroPython, and Uno/Nano/Mega through a serial bridge (`ZendSerial` on the board; `SerialBridge` or `zend_bridge.py` as the bridge). Libraries live in the `zend-devices` repo; the API in `src/devices.rs` and `src/device_manage.rs`.
 - `examples/`: Coin Flip (no server), Owambe Rooms (server-run rooms, connect) and ZApp Check (a test app with a linked bot and a prize).
 
 ## Positioning

@@ -1,6 +1,6 @@
 ---
 title: "Devices"
-description: "Build hardware on Zend: ESP32, Arduino and Raspberry Pi boards that take payments, check people in, take settings and commands from your phone, and send signed readings."
+description: "Build hardware on Zend: ESP32, ESP8266, Arduino and Raspberry Pi boards, and Arduino Unos through a bridge, that take payments, check people in, take settings and commands from your phone, and send signed readings."
 ---
 A Zend device is a board you build: a laundry timer, a water point, a gym door, a charging locker, a delivery box. Paired to your account, it can:
 
@@ -21,14 +21,19 @@ New to hardware? Start with [Device projects](/device-projects).
 
 ## Boards
 
-| Board | Library | Notes |
+| Board | Library | How it connects |
 |---|---|---|
-| ESP32, ESP32-S3, ESP32-C3, Arduino Nano ESP32 | Arduino library `Zend` | TLS checked with the ESP32 core's CA bundle. Examples: `PayToWash`, `GymDoor` |
-| Raspberry Pi and other Linux boards | `zend_device.py` | Python standard library only. Examples: `water_dispenser.py`, `delivery_box.py` |
+| ESP32, ESP32-S3, ESP32-C3, Arduino Nano ESP32 | Arduino library `Zend` | Wi-Fi, TLS checked against the roots built into the library |
+| ESP8266 (NodeMCU, Wemos D1 mini) | Arduino library `Zend` | Wi-Fi, TLS with BearSSL. The board sets its clock from the internet once, because certificates are checked by date |
+| Arduino UNO R4 WiFi | Arduino library `Zend` | Wi-Fi, TLS through the board's Wi-Fi chip |
+| Arduino MKR WiFi 1010, Nano 33 IoT, Nano RP2040 Connect | Arduino library `Zend` | Wi-Fi, TLS through the NINA chip. Keep its firmware up to date |
+| Arduino Uno, Nano, Mega and other boards with no network | `ZendSerial` (in the same library) | A serial wire to a [bridge](#boards-without-wi-fi): an ESP32, ESP8266 or Raspberry Pi |
+| Raspberry Pi and other Linux boards | `zend_device.py` | Python standard library only. Can also be the bridge for an Uno over USB |
 | ESP32 or Pico W running MicroPython | `zend.py` | For classrooms and quick builds |
-| Arduino Uno, Nano and boards with no network | | Connect them over serial to an ESP32 or a Pi running a library |
 
-Libraries and examples: [`zend-devices`](https://github.com/zendfi/zend-devices).
+Every Arduino board checks Zend's signatures with the same small SHA-256 code in the library, so a board never needs a crypto chip. Small boards ask for one event at a time to keep each answer short.
+
+Libraries and examples: [`zend-devices`](https://github.com/zendfi/zend-devices). Examples: `HelloZend` (any Wi-Fi board), `PayToWash` and `GymDoor` (ESP32), `UnoPayToWash` (Uno through a bridge), `SerialBridge` (ESP32 or ESP8266 as the bridge).
 
 ## How it works
 
@@ -47,15 +52,15 @@ Libraries and examples: [`zend-devices`](https://github.com/zendfi/zend-devices)
 ## Taking payments
 
 ```cpp
-#include <WiFi.h>
+#include <WiFi.h>   // ESP8266WiFi.h, WiFiS3.h or WiFiNINA.h on other boards
 #include <Zend.h>
 
 Zend zend(ZEND_DEVICE_KEY, ZEND_DEVICE_SECRET);
 String waiting;
 
 void loop() {
-  if (buttonPressed() && waiting.isEmpty()) {
-    waiting = "wash-" + String(esp_random() % 100000);
+  if (buttonPressed() && waiting.length() == 0) {
+    waiting = "wash-" + String(millis());
     ZendRequest r = zend.request(500, waiting, "Wash, 30 minutes");   // ₦500
     if (r.ok) showQr(r.url); else showText(r.error);
   }
@@ -78,7 +83,9 @@ for p in zend.payments():
         break
 ```
 
-The payer sees your device's name on Zend's sheet and receipt ("Laundry, machine 3: Wash, 30 minutes"), and you get the usual "You got paid" notification. Save the event cursor (`zend.cursor()` on ESP32, `cursor_file` in Python) so a restart neither misses nor repeats a payment.
+The payer sees your device's name on Zend's sheet and receipt ("Laundry, machine 3: Wash, 30 minutes"), and you get the usual "You got paid" notification. Save the event cursor (`zend.cursor()` and `setCursor()` on Arduino boards, `cursor_file` in Python) so a restart neither misses nor repeats a payment. On a bridge, the bridge saves it.
+
+The same sketch runs on every Wi-Fi board in the table above; only the Wi-Fi include changes. `HelloZend` shows the includes for each board.
 
 ### Sharing each payment
 
@@ -218,6 +225,81 @@ Use it for a laundry ZApp that runs every machine, a party TV that shows a live 
 
 Up to 1,000 devices per app.
 
+## Boards without Wi-Fi
+
+An Arduino Uno, Nano or Mega has no network, but it can still be a Zend device. Connect it to a **bridge** by a serial wire:
+
+| Bridge | Runs | Wiring |
+|---|---|---|
+| Raspberry Pi | `python3 zend_bridge.py /dev/ttyACM0 9600` | The Uno's USB cable |
+| ESP32 | the `SerialBridge` example | ESP32 GPIO17 → Uno RX (pin 0); Uno TX (pin 1) → a 1 kΩ / 2 kΩ divider → ESP32 GPIO16; GND to GND |
+| ESP8266 | the `SerialBridge` example | The same, with D6 as TX and D5 as RX |
+
+The bridge holds the device key, talks to Zend, checks every event's signature, and sends only verified events down the wire. The Uno never handles a key or any crypto. Pair the device with `zend device pair` and put its key on the bridge, not on the Uno.
+
+On the Uno, `ZendSerial` turns lines into callbacks:
+
+```cpp
+#include <ZendSerial.h>
+ZendSerial zend;
+char waiting[12] = "";
+
+void onQr(const char* ref, const char* url) { drawQr(url); }
+void onPaid(const char* ref, long kobo, const char* person, bool hasPass) {
+  if (!strcmp(ref, waiting)) { waiting[0] = 0; startWash(); }
+}
+
+void setup() {
+  Serial.begin(9600);
+  zend.begin(Serial);
+  zend.onQr(onQr);
+  zend.onPaid(onPaid);
+}
+
+void loop() {
+  zend.loop();
+  if (buttonPressed() && !waiting[0]) { strcpy(waiting, "w1"); zend.pay(500, waiting); }
+}
+```
+
+`UnoPayToWash` is the full version, with a QR on an SSD1306 screen, settings from the app and a `free_cycle` command. It uses about 1.4 KB of the Uno's 2 KB of memory.
+
+**Keep the bridge and the board in the same box.** Anyone who can reach the wire between them can send the board fake lines. Unplug the bridge from pins 0 and 1 while you upload to the Uno.
+
+### The wire protocol
+
+One line each way, ending in `\n`, fields separated by single spaces, `-` for an empty field. Spaces inside a reference become `_`. Text at the end of a line (notes, messages, names) can contain spaces.
+
+From the board to the bridge:
+
+| Line | Does |
+|---|---|
+| `PAY <naira> <reference> <pass_secs> [note]` | Asks for a payment. `pass_secs` 0 for no pass |
+| `CHECKIN <reference> [note]` | Makes a check-in code |
+| `ACK <command_id> <1\|0> [message]` | Answers a command |
+| `ALERT <message>` | Notifies the owner |
+| `READ <label> <value> <reference> [unit]` | Sends a reading |
+| `PASS <person>` | Asks whether someone holds a pass |
+| `CONFIG` | Asks for the settings |
+| `HELLO` | Asks the bridge to say `READY` |
+
+From the bridge to the board:
+
+| Line | Means |
+|---|---|
+| `READY <name>` | The bridge is up |
+| `QR <reference> <url>` | Show this as a QR |
+| `PAID <reference> <amount_kobo> <person> <1\|0>` | Paid; the last field says whether they hold a pass |
+| `IN <reference> <person> <1\|0> [name]` | Someone checked in |
+| `CMD <command_id> <name> <args JSON>` | A command from the owner |
+| `CFG <key> <value>` then `CFGEND` | The settings, one per line |
+| `PASS <person> <1\|0>` | The answer to `PASS` |
+| `OK <what>` / `ERR <what> <message>` | A request worked, or didn't |
+| `OFFLINE` | The bridge can't reach Zend right now |
+| `TEST` | A test event |
+
+Lines longer than 160 characters are dropped by `ZendSerial`, so a cut-off line can't be misread.
+
 ## Without a board: try it from your laptop
 
 ```bash
@@ -228,7 +310,7 @@ zend device checkin "Test box"                   # scan it with Zend
 zend device reading "Test box" weight 42.5 --unit kg
 ```
 
-See [`zend device`](/cli/device).
+See [`zend device`](/cli/device). To try the Uno side without a bridge, open the Serial Monitor at 9600 (newline endings) and play the bridge yourself. Press the button, and the board prints a line such as `PAY 500 w4821 0 Wash, 30 minutes`. Type `QR w4821 https://zdfi.me/test` to see the QR, then `PAID w4821 50000 zp_test 0` to start the wash.
 
 ## Device API
 
@@ -258,7 +340,7 @@ A pairing lasts 10 minutes. Poll the status every 2 seconds.
 | POST | `/api/v1/device/commands/:id/ack` | `{ ok, message? }` | Answers a command |
 | POST | `/api/v1/device/alerts` | `{ message }` (≤ 140 characters) | Notifies the owner and staff |
 | POST | `/api/v1/device/readings` | `{ label, value?, unit?, data?, reference? }` | The signed receipt |
-| GET | `/api/v1/device/events` | `?after=<seq>&wait=<0–30>` | `{ events, next }` |
+| GET | `/api/v1/device/events` | `?after=<seq>&wait=<0–30>&limit=<1–20>` | `{ events, next }` |
 | POST | `/api/v1/device/test` | | Sends the device a `test` event |
 
 - `amount_ngn` is from ₦50 up to the device's limit (₦20,000 unless the owner changes it, at most ₦100,000).
@@ -270,7 +352,7 @@ A pairing lasts 10 minutes. Poll the status every 2 seconds.
 
 ### Events
 
-`GET /api/v1/device/events` waits up to `wait` seconds for an event after `after`. Without `after` it returns only new events. Send `next` back as `after`. Events are kept for 7 days.
+`GET /api/v1/device/events` waits up to `wait` seconds for an event after `after`. Without `after` it returns only new events. Send `next` back as `after`. `limit` defaults to 20; the Arduino library asks for 5 on an ESP32 and 1 on smaller boards, so each answer fits in memory. Events are kept for 7 days.
 
 ```json
 {
@@ -360,7 +442,7 @@ All three libraries do this, and skip any event that fails. Test vector:
 ## Keeping devices safe
 
 - **Treat every device key as public eventually.** A key on a board can be read out of its flash. That's why a device can only ask people to pay you, can't move money, and can't see a balance. Remove a lost device in **Settings → Devices**.
-- **Encrypt the flash** on ESP32 (flash encryption and secure boot) for devices in public places.
+- **Encrypt the flash** on ESP32 (flash encryption and secure boot) for devices in public places. ESP8266, UNO R4 and NINA boards can't encrypt their flash, so put them where people can't open the case. With a bridge, the key lives on the bridge, so that's the part to lock away, along with the wire to the board.
 - **Check every event.** Signature, data hash, values from `data_raw`. Then someone on the same Wi-Fi can't fake a "paid" or a command.
 - **Use your own `reference` per request**, and act only on the payment whose reference is on the screen.
 - **Don't let a reading pay out on its own if the device can be reached by others.** Settle holds with a wait, so the payer can stop a payout from a tampered device.

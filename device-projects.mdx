@@ -7,6 +7,8 @@ Two Zend pieces run on a board today:
 - **[Devices](/devices):** the board asks people to pay its owner, shares payments, sells passes, checks people in, takes settings and commands from the owner's phone, alerts them, and sends readings Zend signs. It holds no money and can't send any.
 - **[Bots](/bots):** a Raspberry Pi (or any board running Node) runs a bot account. It can message people, post to the feed, and get paid by @handle.
 
+Where a project says ESP32, any Wi-Fi board in the [boards table](/devices#boards) works too: a NodeMCU or Wemos D1 mini (ESP8266), an Arduino UNO R4 WiFi, or an MKR WiFi 1010. An Arduino Uno, Nano or Mega works through a [bridge](/devices#boards-without-wi-fi), so a school's or a hobbyist's existing Uno kit can take payments with a Raspberry Pi or a NodeMCU beside it. Where a project says Raspberry Pi, the Pi can also be the bridge for an Uno that drives the motors and sensors.
+
 Each idea below is marked with what it needs:
 
 | Label | Meaning |
@@ -93,7 +95,7 @@ A bot can message people who wrote to it first, and people who use the ZApp it b
 | **Class fund box** | ESP32, screen | Classmates scan to add to a trip or party; the screen counts the payments | Device |
 | **Church or mosque offering screen** | Raspberry Pi, TV | Shows a QR beside the projector; every gift lights a thank-you on screen | Device |
 | **Lab equipment by the hour** | ESP32 on the power supply | Students pay per hour of a 3D printer or soldering station | Device |
-| **"Build a vending machine" lesson** | ESP32, servo, OLED | A two-hour workshop for robotics clubs: wire it, pair it, sell sweets for ₦50 | Device |
+| **"Build a vending machine" lesson** | ESP32, servo, OLED (or the Uno kits the club already has, each with a bridge) | A two-hour workshop for robotics clubs: wire it, pair it, sell sweets for ₦50 | Device |
 
 ## Ideas that need what's next
 
@@ -113,9 +115,13 @@ Tell us which of these you'd build: it decides what comes next.
 |---|---|
 | An ESP32, a relay and a button | Pay-per-wash or the busker's tip jar |
 | An ESP32, a relay and an OLED | The gym door (passes and check-in) |
+| A NodeMCU or Wemos D1 mini, an LED and a button | `HelloZend`, then the busker's tip jar |
+| An Arduino Uno, an SSD1306 OLED and a Raspberry Pi | Pay-per-wash with `UnoPayToWash` and `zend_bridge.py` over the USB cable |
+| An Arduino Uno and a NodeMCU | Pay-per-wash with `UnoPayToWash`, and the NodeMCU running `SerialBridge` |
 | A Raspberry Pi and a speaker | The party jukebox |
 | A Raspberry Pi and a button | The doorbell bot |
 | A Raspberry Pi, a switch and a ZApp | The delivery box that pays the rider |
 | A classroom of ESP32s | The vending machine lesson |
+| A classroom of Uno kits | The vending machine lesson, with one Raspberry Pi bridge per Uno, or a NodeMCU each |
 
-Every device build follows the same three steps: `zend device pair`, ask for something (`request()`, `checkin()` or `reading()`), then act on the verified event. See [Devices](/devices).
+Every device build follows the same three steps: `zend device pair`, ask for something (`request()`, `checkin()` or `reading()`; on an Uno behind a bridge, `pay()`, `checkin()` or `reading()`), then act on the verified event. See [Devices](/devices).
