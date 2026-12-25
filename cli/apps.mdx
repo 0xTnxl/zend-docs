@@ -103,13 +103,38 @@ If `ZEND_APP_KEY` is set, `icon` uses it instead of your login and sets the icon
 
 The CLI accepts `.png`, `.jpg`, `.jpeg` and `.webp` files.
 
+## screenshots
+
+```bash
+zend apps screenshots <slug> <file> <file> [...more files]
+zend apps screenshots <slug> --clear
+```
+
+Sets the screenshots on your Discover page: 2 to 8 PNG, JPEG or WebP images, up to 2 MB each. The short side must be at least 480 px, and the shape between 1:2.2 and 2.2:1, so a phone screenshot works as it is. The CLI checks the count, file type and size before uploading; Zend checks the rest.
+
+```text
+5 screenshots are live:
+  https://media.zendfi.app/zapps/6b0f.../shots/3f9a1c2e8b4d7a60.png
+  ...
+```
+
+Each upload replaces the whole set. `--clear` removes them. You can upload up to 5 times a day.
+
+For a public app, the new set waits for review and your current one stays until then:
+
+```text
+Screenshots uploaded. They show once Zend reviews them; your current ones stay until then.
+```
+
+If `ZEND_APP_KEY` is set, `screenshots` uses it instead of your login and sets the screenshots of the app that key belongs to. The `<slug>` isn't checked in that case. See [public apps](/ship/public-apps#make-your-listing-good) for what to show.
+
 ## info
 
 ```bash
 zend apps info <slug> [--json]
 ```
 
-Shows the app's id, status, visibility, tier, manifest version, icon (and any new icon waiting for review), this month's [network budget](/ship/limits#network-budget), and the latest review.
+Shows the app's id, status, visibility, tier, manifest version, icon (and any new icon waiting for review), screenshots (live, and any waiting for review), this month's [network budget](/ship/limits#network-budget), and the latest review.
 
 ## review
 

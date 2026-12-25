@@ -40,4 +40,16 @@ Zend loads your page in a frame on the web. If you send a `Content-Security-Poli
 Content-Security-Policy: frame-ancestors https://app.usezend.app
 ```
 
+## Your own address
+
+A listed app can open at `https://<slug>.z.usezend.app`: no Zend header, your name, icon and colour in the tab and the link preview, and it can be installed as its own app. Zend's page for your app sits in a frame on that address, so your pages have to allow both addresses:
+
+```text
+Content-Security-Policy: frame-ancestors https://app.usezend.app https://*.z.usezend.app
+```
+
+Then set `"standalone": true` in your manifest. Until you do, `<slug>.z.usezend.app` sends people to `app.usezend.app` as before. Your app doesn't change: the SDK still talks to Zend the same way.
+
+Set `"brandColor": "#rrggbb"` to give Zend's welcome, consent and loading screens your colour.
+
 Public apps also serve `/.well-known/zend-app.json` on every origin. See [Public apps](/ship/public-apps#prove-you-own-your-origins).
