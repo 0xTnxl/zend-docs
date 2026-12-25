@@ -13,10 +13,10 @@
 
 ## Layout
 - `index`, `quickstart`, `concepts`: get started.
-- `guides/`: building a ZApp (manifest, identity, interactions, cards, live rooms, picker, screen).
+- `guides/`: building a ZApp (manifest, identity, interactions, cards, live rooms, picker, screen, own address).
 - `money/`: pay, links, splits, allowance, prizes, verifying payments.
 - `fairness/`: random draws and attestations.
-- `ship/`: public apps, limits, copy guide.
+- `ship/`: grow, public apps, your Discover page, limits, copy guide.
 - `reference/`: client SDK, server SDK, REST API, webhooks, errors.
 - `cli/`: one page per command group.
 - `pay-with-zend`, `bots`: building outside ZApps.

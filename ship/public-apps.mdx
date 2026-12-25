@@ -44,33 +44,15 @@ Apps with the `prize` permission must set `results` to `app` or `checked`, and s
 
 ## Make your listing good
 
-People decide on your Discover page before they open anything. Give them:
-
-- **A tagline** (`description`): one line on what it is and who it's for.
-- **An icon:** `zend apps icon <slug> ./icon.png`. See [app icon](/guides/app-icon).
-- **3 to 5 screenshots:** `zend apps screenshots <slug> ./home.png ./play.png ./results.png`.
-- **An `about`:** a few short paragraphs, up to 1,200 characters and 8 paragraphs.
-- **A `whatsNew`:** one line, up to 280 characters, when you ship something.
-- **A `website`:** an `https` link, up to 200 characters.
-
-```json zapp.json
-{
-  "about": "Pick a side, flip, and see who wins.\n\nPlay with anyone in your chat.",
-  "whatsNew": "Rematch button after every flip.",
-  "website": "https://your-app.example.com"
-}
-```
-
-These fields are plain text and follow the [copy guide](/ship/copy-guide). Changing them doesn't send a listed app back to review.
-
-### Screenshots
-
-- 2 to 8 images, PNG, JPEG or WebP, up to 2 MB each. See [`zend apps screenshots`](/cli/apps#screenshots).
-- Zend re-encodes every image, so anything hidden in the file is dropped.
-- For a public app, a new set waits for a Zend admin. Your current set stays until then.
-- Show your real app. Zend refuses screenshots that mock up features that don't exist, show other brands, make claims about money your app can't back up, or show other people's faces or private details.
+People decide on your Discover page before they open anything. Give them a tagline, an icon, 3 to 5 screenshots, an `about`, a `whatsNew` and a `website`. [Your page on Discover](/ship/discover) lists each field, its limits, and how screenshots are checked.
 
 Zend also writes a "What this app can do" panel on your page from your manifest's permissions, so the permissions you ask for are what people read. Ask only for what you use.
+
+These fields are plain text and follow the [copy guide](/ship/copy-guide). Changing them, or `brandColor`, doesn't send a listed app back to review.
+
+## Your own address
+
+Once you're listed, set `"standalone": true` to open your app at `<slug>.z.usezend.app`. See [Your own address](/guides/own-address).
 
 ## Review
 

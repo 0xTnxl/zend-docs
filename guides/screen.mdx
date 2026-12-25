@@ -15,8 +15,10 @@ Zend opens your app full screen.
     - Android back goes back through your pages first.
   </Tab>
   <Tab title="Web">
-    - The address bar shows `app.usezend.app/apps/<slug>`.
-    - Your app fills the window under a slim Zend bar.
+    - The address bar shows `app.usezend.app/apps/<slug>`, or `<slug>.z.usezend.app` if you've set up [your own address](/guides/own-address).
+    - There's no Zend bar. Your app fills the whole window.
+    - A small pill in the top right gives the user **Close** and **Report**. It stays open for about three seconds, then folds into a small handle. It doesn't move.
+    - The first screen is yours: Zend's welcome and loading screens use your name, icon and [colour](/guides/own-address#your-colour).
     - The browser's back button returns to Zend.
   </Tab>
 </Tabs>
@@ -26,10 +28,10 @@ Unreviewed apps show "Made by {you}. Not checked by Zend." on the loading screen
 ## Guidelines
 
 - Build for full screen, mobile first. Set a solid `body` background colour.
-- Keep the top-right 120×44 px clear of important controls. The Zend pill sits there until it folds.
+- Keep the top-right corner clear of important controls: about 250×40 px while the pill is open, and a 30 px handle after it folds. On a phone the user can drag the pill elsewhere.
 - Don't add your own "back to Zend" button. Call `zend.close()` when you're done; the optional result goes back to whatever opened you.
 - Links to other sites open outside Zend after the user confirms. Keep everything you need on your own origins.
-- Users find you on Discover by name. Use your real app name in `name` and a one-line `description`.
+- Users find you on Discover by name. Use your real app name in `name` and a one-line `description`. See [Your page on Discover](/ship/discover).
 - Let users report problems with `zend.report({ reason, detail?, interactionId?, prizeId? })`. Reasons: `scam`, `unfair_result`, `offensive`, `broken`, `other`.
 
 ## Hosting headers
@@ -40,16 +42,6 @@ Zend loads your page in a frame on the web. If you send a `Content-Security-Poli
 Content-Security-Policy: frame-ancestors https://app.usezend.app
 ```
 
-## Your own address
-
-A listed app can open at `https://<slug>.z.usezend.app`: no Zend header, your name, icon and colour in the tab and the link preview, and it can be installed as its own app. Zend's page for your app sits in a frame on that address, so your pages have to allow both addresses:
-
-```text
-Content-Security-Policy: frame-ancestors https://app.usezend.app https://*.z.usezend.app
-```
-
-Then set `"standalone": true` in your manifest. Until you do, `<slug>.z.usezend.app` sends people to `app.usezend.app` as before. Your app doesn't change: the SDK still talks to Zend the same way.
-
-Set `"brandColor": "#rrggbb"` to give Zend's welcome, consent and loading screens your colour.
+To let your app open at its own address, `<slug>.z.usezend.app`, allow that address too. See [Your own address](/guides/own-address).
 
 Public apps also serve `/.well-known/zend-app.json` on every origin. See [Public apps](/ship/public-apps#prove-you-own-your-origins).

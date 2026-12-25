@@ -1,0 +1,85 @@
+---
+title: "Your own address"
+description: "Open your app at <slug>.z.usezend.app, with your name, icon and colour and nothing of Zend on top."
+---
+
+A listed ZApp can open at its own address:
+
+```text
+https://<slug>.z.usezend.app
+```
+
+On that address:
+
+- There's no Zend header. The window is your app.
+- The tab shows your name and icon, and the browser bar takes your colour.
+- A shared link previews as your app, not as Zend.
+- People can install it to their home screen as its own app, with your icon.
+- Zend's welcome, consent and loading screens use your name, icon and colour.
+
+Your own code doesn't change. The address holds Zend's page for your app in a full-window frame, so sign-in, payments and the [SDK](/reference/client-sdk) work the same as on `app.usezend.app`. People who are signed in to Zend are already signed in.
+
+## Turn it on
+
+<Steps>
+  <Step title="Allow the address in your headers">
+    Add `https://*.z.usezend.app` next to Zend's address in the `frame-ancestors` part of your `Content-Security-Policy`, on every page your app serves:
+
+    ```text
+    Content-Security-Policy: frame-ancestors https://app.usezend.app https://*.z.usezend.app
+    ```
+
+    If you also send `X-Frame-Options`, remove it. It can't name two addresses and will block the frame.
+  </Step>
+  <Step title="Opt in and pick your colour">
+    Add two fields to your [manifest](/guides/manifest):
+
+    ```json zapp.json
+    {
+      "standalone": true,
+      "brandColor": "#052f26"
+    }
+    ```
+  </Step>
+  <Step title="Deploy the manifest">
+    ```bash
+    zend apps deploy zapp.json
+    ```
+
+    Open `https://<slug>.z.usezend.app`. It can take a few minutes for a first visit to pick up the change.
+  </Step>
+</Steps>
+
+Do step 1 before step 2. If you opt in first, the address shows a blank window until your headers allow the frame.
+
+<Note>
+`standalone` only works for apps that are listed on [Discover](/ship/discover). Private apps, and apps that haven't opted in, send people to `app.usezend.app/apps/<slug>` instead.
+</Note>
+
+## Your colour
+
+`brandColor` is a `#rrggbb` colour. Zend uses it as the background of your entry screen, your consent sheet and your loading screen, and picks black or white text to stay readable. Choose the colour of your icon's background so the app opens without a visible seam.
+
+Changing `brandColor` doesn't send a listed app back to review.
+
+## What passes through
+
+- Launch parameters on the address, like `?room=ab12`, reach your app the same way they do on `app.usezend.app/apps/<slug>`.
+- `embed` is reserved. Zend sets it and removes yours.
+- Only the root of the address opens your app. Interaction links (`/i/...`) and any other path go to `app.usezend.app`.
+- `/manifest.webmanifest` is served by Zend and describes your app for installing.
+
+## Check it
+
+| What you see | Why | Fix |
+|---|---|---|
+| A blank window | Your pages don't allow `https://*.z.usezend.app` as a frame ancestor | Fix the header in step 1, then reload |
+| A redirect to `app.usezend.app` | The app isn't listed, or `standalone` isn't `true` in the active version | Check the listing and redeploy the manifest |
+| A redirect to Discover | The address isn't a ZApp's, for example `z.usezend.app` itself | Use `<slug>.z.usezend.app` |
+| Old name or icon | Pages are kept for a few minutes | Wait a few minutes and reload |
+
+To confirm your header before you opt in, run `curl -sI https://your-app.example.com/ | grep -i frame-ancestors`. The output should list both addresses.
+
+## Web only
+
+The address is for the web. On the phone, Zend still opens your app from inside the Zend app with your name, icon and colour on the entry screen.

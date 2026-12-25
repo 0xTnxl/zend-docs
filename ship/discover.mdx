@@ -1,0 +1,104 @@
+---
+title: "Your page on Discover"
+description: "What people see before they open your app, where each part comes from, and the rules for what you add."
+---
+
+Every listed app has its own page on Discover, at `https://discover.usezend.app/apps/<slug>` and inside the Zend app. People read it before they open anything, and it's what a shared link shows.
+
+## What's on the page
+
+| Part | Where it comes from |
+|---|---|
+| Icon and name | Your [icon](/guides/app-icon) and `name` |
+| Tagline | `description` |
+| Screenshots | [Uploaded separately](#screenshots) |
+| About | `about` |
+| What's new | `whatsNew`, with your version number |
+| What this app can do | Written by Zend from your `permissions` |
+| Who made it | `developer`, and `website` if you set one |
+| Facts | Counted by Zend. [Details below](#the-facts-on-your-page) |
+| Colour | `brandColor`, on your entry, consent and loading screens |
+
+Everything you write is plain text. It follows the [copy guide](/ship/copy-guide), and the same [plain-language check](/guides/manifest#plain-language-check) applies to `about` and `whatsNew`.
+
+## Text you write
+
+```json zapp.json
+{
+  "description": "Flip a coin with a friend in your chat. Winner gets bragging rights.",
+  "about": "Pick a side, flip, and see who wins.\n\nPlay with anyone in your chat.",
+  "whatsNew": "Rematch button after every flip.",
+  "website": "https://your-app.example.com"
+}
+```
+
+| Field | Limit |
+|---|---|
+| `description` | One line, up to 140 characters. Required for public apps |
+| `about` | Up to 1,200 characters and 8 paragraphs, with a blank line between paragraphs |
+| `whatsNew` | One line, up to 280 characters |
+| `website` | An `https` link, up to 200 characters, with no spaces and no sign-in details in it |
+
+Changing any of these doesn't send a listed app back to review. Zend refuses control characters and the words listed in the plain-language check, and returns the reason in `errors[]`.
+
+## Screenshots
+
+Upload 2 to 8 images:
+
+```bash
+zend apps screenshots <slug> ./home.png ./play.png ./results.png
+```
+
+| Rule | Value |
+|---|---|
+| Count | 2 to 8 |
+| Type | PNG, JPEG or WebP |
+| Size | Up to 2 MB each |
+| Short side | At least 480 px |
+| Shape | Between 1:2.2 and 2.2:1, so a phone screenshot works as it is |
+| Uploads | 5 a day for each app |
+
+Zend re-encodes every image, so anything hidden in the file is dropped. The first image is the one people see first, so put your best screen there.
+
+Private apps show the new set at once. For a public app the new set waits for a Zend admin, and your current set stays until then. Check where they stand with [`zend apps info`](/cli/apps#info).
+
+Show your real app. Zend refuses screenshots that mock up features that don't exist, show other brands, make claims about money your app can't back up, or show other people's faces or private details. If your screens use play money, say so on the screen.
+
+To clear them, run `zend apps screenshots <slug> --clear`. See [`zend apps screenshots`](/cli/apps#screenshots) for the output.
+
+### Errors
+
+| Code | Meaning |
+|---|---|
+| `SCREENSHOT_COUNT` | Fewer than 2 or more than 8 images |
+| `SCREENSHOT_EMPTY` | An image has no content |
+| `SCREENSHOT_TOO_LARGE` | An image is over 2 MB |
+| `SCREENSHOT_NOT_AN_IMAGE` / `SCREENSHOT_FORMAT` | Not a PNG, JPEG or WebP |
+| `SCREENSHOT_TOO_SMALL` | The short side is under 480 px |
+| `SCREENSHOT_SHAPE` | Wider or taller than 2.2:1 |
+| `SCREENSHOT_UNREADABLE` | The image is damaged |
+| `SCREENSHOT_STORAGE_UNAVAILABLE` | Zend couldn't store them (503). Try again |
+
+## The facts on your page
+
+Zend counts these itself. You can't set them.
+
+- **"N people use this"** is the number of people who opened your app in the last 30 days. It refreshes about every 10 minutes. Until enough people have used the app, the page says **"New · just arrived"** instead.
+- **"N of your people"** shows a signed-in viewer how many of their own people use the app. It's only a count and never shows who.
+- **"#n in Games"** (or your category) appears only when the category has 3 or more apps.
+- **"Checked results"** or **"By the app decides results"** (one or the other) comes from your [`results`](/ship/public-apps#results) setting.
+- **Ratings** don't exist yet. Don't add stars of your own to your screenshots.
+
+## Featured and collections
+
+Zend picks the apps it highlights. **Featured** holds 1 to 5 apps that Zend chooses. Collections, such as a group of games to play with friends, need 3 or more apps. You can't apply for either. A page that reads well, real screenshots and an app people keep opening are what get noticed.
+
+## When your page changes
+
+- A new tagline, about, what's new, website or colour shows up within about 10 minutes.
+- If your app is unlisted or suspended, it disappears from Discover within about 10 minutes.
+- A change that needs review, such as new `permissions`, keeps your listing and shows the new version once it's approved. See [Public apps](/ship/public-apps#after-listing).
+
+## Share your page
+
+Your page's link is `https://discover.usezend.app/apps/<slug>`. When it's shared, the preview shows your name, icon and tagline. If you've turned on [your own address](/guides/own-address), people can also open the app straight from `https://<slug>.z.usezend.app`.

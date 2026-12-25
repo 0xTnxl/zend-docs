@@ -41,11 +41,22 @@ Coin Flip lets two people in a DM flip a coin. It uses a chat action, an interac
   "results": "app",
   "developer": { "name": "Zend", "support": "support@usezend.app", "privacy": "https://usezend.app/privacy" },
   "description": "Flip a coin with a friend in your chat. Winner gets bragging rights.",
-  "category": "games"
+  "category": "games",
+  "standalone": true,
+  "brandColor": "#f4b740"
 }
 ```
 
 Tapping **Flip** in a chat creates a `flip` interaction with both people and opens `/coinflip/?interaction=<id>`.
+
+`standalone` and `brandColor` let Coin Flip open at `coinflip.z.usezend.app` with a gold entry screen. The example is hosted on Cloudflare Pages, and its build writes a `_headers` file that allows the frame:
+
+```text _headers
+/*
+  Content-Security-Policy: frame-ancestors https://app.usezend.app https://*.z.usezend.app
+```
+
+See [Your own address](/guides/own-address).
 
 ## Page
 

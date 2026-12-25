@@ -40,7 +40,8 @@
               "guides/cards",
               "guides/live-rooms",
               "guides/people",
-              "guides/screen"
+              "guides/screen",
+              "guides/own-address"
             ]
           },
           {
@@ -77,6 +78,7 @@
             "pages": [
               "ship/grow",
               "ship/public-apps",
+              "ship/discover",
               "ship/limits",
               "ship/copy-guide"
             ]

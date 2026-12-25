@@ -69,9 +69,19 @@ It never touches real money. Its manifest asks only for `post_card` and `connect
     "name": "Zend",
     "support": "support@usezend.app",
     "privacy": "https://www.usezend.app/privacy"
-  }
+  },
+  "standalone": true,
+  "brandColor": "#052f26"
 }
 ```
+
+Owambe opens at `owambe.z.usezend.app` with a deep green entry screen. Its server sets the frame header from an environment variable, a comma-separated list of allowed addresses:
+
+```text .env
+FRAME_ANCESTORS=https://app.usezend.app,https://*.z.usezend.app
+```
+
+See [Your own address](/guides/own-address).
 
 ## How a round runs
 

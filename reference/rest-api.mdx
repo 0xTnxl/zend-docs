@@ -38,6 +38,7 @@ Errors look like:
 | POST | `/apps/server/prizes/:id/resolve` | `{ winners, amounts, signature, correction }` | The prize. Use `resolvePrize` from the server SDK |
 | PUT | `/apps/server/manifest` | Manifest JSON | Deploys your own app's manifest. Used by `zend apps deploy` in CI |
 | PUT | `/apps/server/icon` | The image (`Content-Type: image/png`, `image/jpeg` or `image/webp`) | `{ status, icon_url }` or `{ status: "pending_review", pending_icon_url }`. See [App icon](/guides/app-icon) |
+| PUT | `/apps/server/screenshots` | `{ images: [{ name, data }] }` (2–8, `data` is base64) or `{ clear: true }` | `{ status: "live", screenshots }` or `{ status: "pending_review", screenshots }`. See [Your page on Discover](/ship/discover#screenshots) |
 | GET (WebSocket) | `/apps/server/live/:interaction_id/ws` | | A [live room](/guides/live-rooms#from-your-server) connection |
 | POST | `/apps/server/people/blocked` | `{ app_user_ids }` (2–50) | `{ pairs: [[a, b], …] }`. See [Keep blocked people apart](/guides/people#keep-blocked-people-apart) |
 | POST | `/apps/server/unlock/listings` | `{ item, title?, to, amount_usd? \| price: { ngn }, splits? }` | `201` the listing, or `202 { status: "pending" }`. See [Pay-to-read](/money/unlock) |
@@ -55,9 +56,10 @@ Errors look like:
 | GET | `/apps` | | `{ apps: [{ id, slug, name, visibility, status, tier, manifest_version, network_budget, icon_url, pending_icon_url }] }` |
 | PUT | `/apps/:id/manifest` | Manifest JSON | New version. `public` goes to `in_review` |
 | PUT | `/apps/:id/icon` | The image | Same as `/apps/server/icon`. See [App icon](/guides/app-icon) |
+| PUT | `/apps/:id/screenshots` | `{ images: [{ name, data }] }` or `{ clear: true }` | Same as `/apps/server/screenshots`. See [Your page on Discover](/ship/discover#screenshots) |
 | POST | `/apps/:id/testers` | `{ zendtag }` | The owner is always a tester |
 | POST | `/apps/:id/rotate` | `{ which: "api_key" \| "webhook_secret" \| "both" }` | New values, shown once. Old ones stop working immediately |
-| GET | `/apps/:id/review` | | `{ status, icon_url, pending_icon_url, reviews: [{ manifest_version, result, findings, at }] }`, the last 20 |
+| GET | `/apps/:id/review` | | `{ status, icon_url, pending_icon_url, screenshots, reviews: [{ manifest_version, result, findings, at }] }`, the last 20 |
 | PUT | `/apps/:id/payout` | `{ username }` | Where your app's share of split payments goes |
 
 Slugs are 2–31 characters of `a-z`, `0-9` and `-`.

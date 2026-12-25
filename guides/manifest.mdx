@@ -5,7 +5,7 @@ description: "Every field in zapp.json and the rules Zend checks when you deploy
 
 The manifest tells Zend where your app lives, what it may do, and how its interactions behave. Keep it in your repo as `zapp.json` and deploy it with [`zend apps deploy`](/cli/apps#deploy).
 
-Your app's icon isn't part of the manifest; [upload it separately](/guides/app-icon).
+Your app's icon and screenshots aren't part of the manifest; [upload the icon](/guides/app-icon) and [the screenshots](/ship/discover#screenshots) separately.
 
 Each upload creates a new version and makes it active. Zend checks the whole file and returns every problem at once as `422 INVALID_MANIFEST` with an `errors[]` list. Unknown fields are rejected at every level, so a typo fails loudly instead of being ignored.
 
@@ -24,6 +24,12 @@ Each upload creates a new version and makes it active. Zend checks the whole fil
     { "id": "challenge", "label": "Challenge", "sheet": "/play", "interaction": "challenge" }
   ],
   "cardTypes": ["result", "invite"],
+  "description": "Two friends, one secret number.",
+  "about": "Challenge a friend in any chat.\n\nFirst to guess wins.",
+  "whatsNew": "Faster rounds.",
+  "website": "https://accident.example.com/about",
+  "brandColor": "#f7f2e6",
+  "standalone": true,
   "interactionTypes": {
     "challenge": {
       "states": ["sent", "accepted", "resolved", "expired"],
@@ -100,6 +106,26 @@ Each upload creates a new version and makes it active. Zend checks the whole fil
 
 <ParamField body="category" type="string">
   Discover section: `games`, `friends`, `events`, `community` or `tools`.
+</ParamField>
+
+<ParamField body="about" type="string">
+  The longer text on your [Discover page](/ship/discover). Up to 1,200 characters and 8 paragraphs, with a blank line between paragraphs. Plain language. Changing it doesn't send a listed app back to review.
+</ParamField>
+
+<ParamField body="whatsNew" type="string">
+  What changed in this version. One line, up to 280 characters, plain language. Changing it doesn't send a listed app back to review.
+</ParamField>
+
+<ParamField body="website" type="string">
+  Your own website. An `https` link of up to 200 characters, with no spaces and no sign-in details in it. Changing it doesn't send a listed app back to review.
+</ParamField>
+
+<ParamField body="brandColor" type="string">
+  Your app's colour as `#rrggbb`. Zend uses it for your welcome, consent and loading screens, so opening your app feels like opening your app. See [Your own address](/guides/own-address#your-colour).
+</ParamField>
+
+<ParamField body="standalone" type="boolean" default="false">
+  Set to `true` once your pages allow `https://*.z.usezend.app` as a frame ancestor. Your app then opens at `<slug>.z.usezend.app`. See [Your own address](/guides/own-address).
 </ParamField>
 
 <ParamField body="developer" type="object">
@@ -203,7 +229,7 @@ Use `serverOnly` for any move a player could fake by editing the page, such as d
 
 ## Plain-language check
 
-`name`, chat action labels, `description`, `developer.name` and card text can't contain these words: sui, blockchain, chain, crypto, token, usdc, stablecoin, gas, wallet, escrow, contract, zklogin, seed. Your users shouldn't need to know how money moves. See the [copy guide](/ship/copy-guide).
+`name`, chat action labels, `description`, `about`, `whatsNew`, `developer.name` and card text can't contain these words: sui, blockchain, chain, crypto, token, usdc, stablecoin, gas, wallet, escrow, contract, zklogin, seed. Your users shouldn't need to know how money moves. See the [copy guide](/ship/copy-guide).
 
 ## Check before you deploy
 
