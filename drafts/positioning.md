@@ -20,9 +20,9 @@ Why this framing is true, not just aspirational:
 
 | Audience | Line | Support |
 |---|---|---|
-| Everyone (keep the live site's line) | **Money for the internet.** | Everyone has an @name. Send to anyone in seconds, with no fees, even if they're not on Zend yet. |
+| Everyone | **Your people, any place.** | Chat, play, chip in. |
 | Developers | **Build on the money network for the internet.** | Every app gets people with @names, money that moves in seconds, and a place in the chats and feed people already use. |
-| Partners / press | **Zend is a money network where every person has an @name and anyone can build apps that move money.** | Built for Nigeria first, priced in Naira. |
+| Partners / press | **Zend is a social network where every person has an @name, people chat, play and send money, and anyone can build apps for it.** | |
 
 ## Message house
 
@@ -31,7 +31,7 @@ Three layers. Every page, pitch and screen should map to one of them.
 | Layer | What it is | Consumer copy | Developer copy | Proof in the product |
 |---|---|---|---|---|
 | **People** | @names and one Zend identity | "Just @theirname." | Sign in with Zend. One stable ID per person across every app. No sign-up screen to build. | `identity.get`, `verifySession`, people picker |
-| **Money** | Send, ask, money links, splits, prizes, pay-to-read | "Send to anyone in seconds. No fees." | Payments, ask links (payable by bank transfer), money links, splits, prizes, pay-to-read and spend allowances, shown in each person's own currency. Zend draws every money screen. | `pay`, `request`, `createLink`, `splits`, `prize.*`, `unlock.*`, `allowance` |
+| **Money** | Send, ask, money links, splits, prizes, pay-to-read | "Send in seconds. Free between people." | Payments, ask links (payable by bank transfer), money links, splits, prizes, pay-to-read and spend allowances, shown in each person's own currency. Zend draws every money screen. | `pay`, `request`, `createLink`, `splits`, `prize.*`, `unlock.*`, `allowance` |
 | **Reach** | Chats, feed, Discover, and links that work anywhere | "Send it as a link. They don't need Zend yet." | Two ways to build: inside Zend (ZApps in chats, the feed and Discover) or anywhere (Pay with Zend links that open in the app or the web). | chat actions, cards, `/apps/<slug>`, `/i/<id>`, `zdfi.me` links |
 
 Supporting proof points for developers:
@@ -39,7 +39,7 @@ Supporting proof points for developers:
 1. **You never build a payment screen.** Zend shows its own confirm sheet, checks limits, and records the payment.
 2. **Zend doesn't hold your users' money.** Money only moves when its owner confirms on their phone.
 3. **Results anyone can check.** Random draws are recorded once on Sui; attestations are signed and chained.
-4. **Free to start.** Users pay no fees. Zend covers the network cost of your links and prizes up to a monthly budget.
+4. **Free to start.** Sending between people is free. Zend covers the network cost of your links and prizes up to a monthly budget.
 
 ## Naming
 
@@ -55,7 +55,7 @@ Supporting proof points for developers:
 
 ## Words
 
-Use: network, @name, your Zend, money link, ask link, collect, take back, build on Zend, ZApp, in seconds, priced in Naira.
+Use: network, @name, your Zend, money link, ask link, collect, take back, build on Zend, ZApp, in seconds.
 
 Don't use in consumer copy: everything in the user-facing language rule (Sui, chain, crypto, token, wallet, gas, transaction, …).
 
