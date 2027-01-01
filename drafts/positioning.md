@@ -20,9 +20,9 @@ Why this framing is true, not just aspirational:
 
 | Audience | Line | Support |
 |---|---|---|
-| Everyone | **Your people, any place.** | Chat, play, chip in. |
+| Everyone | **Your people, any place.** | Chat, hang out, chip in. |
 | Developers | **Build on the money network for the internet.** | Every app gets people with @names, money that moves in seconds, and a place in the chats and feed people already use. |
-| Partners / press | **Zend is a social network where every person has an @name, people chat, play and send money, and anyone can build apps for it.** | |
+| Partners / press | **Zend is a social app where every person has an @name, people chat, hang out and send money, and anyone can build apps for it.** | |
 
 ## Message house
 
